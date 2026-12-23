@@ -6,10 +6,17 @@ This is the list that `dutchman module list` reads, from
 **The commands are not in a released version of Dutchman yet, and the list is still empty.** If
 you are working on a module, tell us in [Dutchman's issues](https://github.com/dutchman-cad/dutchman/issues).
 
-A module is a separate program, `dutchman-<name>`, that adds a file format to Dutchman. The
-programs in this list are made by other people. **A module runs with all of your rights on your
-computer. We do not maintain the modules on this list, and we have not done a security review of
-any of them.** Dutchman says so before it installs one.
+A module is a separate program, `dutchman-<name>`, that adds a file format to Dutchman. Unless its
+entry says `official`, it is made by someone else. **A module runs with all of your rights on your
+computer. We do not maintain other people's modules, and we have not done a security review of
+them.** Dutchman says so before it installs one.
+
+## Writing a module
+
+A module can be written in any language. Dutchman runs it with a few fixed commands and exchanges
+files and JSON with it. How that works is still a draft: see
+[the discussion about modules that write](https://github.com/dutchman-cad/dutchman/issues/1999),
+and tell us there what you need.
 
 ## What is here
 
@@ -26,12 +33,17 @@ any of them.** Dutchman says so before it installs one.
 1. Publish your module as a public GitHub repository, with a license, and make a release.
 2. Attach one file to the release for each computer you support. A file is either the program
    itself or a `.zip` or `.tar.gz` that holds exactly that one program, named `dutchman-<name>`
-   (`dutchman-<name>.exe` on Windows), with no folders and nothing else in it. The platforms are
+   (`dutchman-<name>.exe` on Windows), with no folders and nothing else in it. On a Mac, make the
+   archive with `COPYFILE_DISABLE=1 tar -czf`, or it also gets hidden `._` files, and Dutchman
+   refuses it. The platforms are
    `x86_64-pc-windows-msvc`, `macos-universal`, `x86_64-unknown-linux-gnu`, and
    `aarch64-unknown-linux-gnu`.
-3. Work out each file's size in bytes and its SHA-256 (`sha256sum file`).
+3. Work out each file's size in bytes and its SHA-256: `sha256sum file` on Linux,
+   `shasum -a 256 file` on a Mac, or `certutil -hashfile file SHA256` on Windows.
 4. Copy `example/example-module.json` to `modules/<name>.json`, and fill it in. The file name is
-   the module's name; the name uses lowercase letters, digits, and hyphens. Every download must
+   the module's name: at most 40 lowercase letters, digits, and hyphens, starting with a letter and
+   not ending with a hyphen. Names of Dutchman's own programs and commands are taken; the check in
+   step 5 tells you. Every download must
    be a release file of the repository you name, at `https://github.com/<owner>/<repo>/releases/download/<tag>/<file>`.
 5. Run `python3 build-index.py`, and open a pull request with your file and the new `index.json`.
 
@@ -52,6 +64,8 @@ Before an entry is merged we check that:
 We do not read your code, and we do not test what your module does with your files.
 
 ## What `standing` means
+
+We decide which one an entry gets, not its author.
 
 - `official`: made and released by the Dutchman project.
 - `community`: made by someone else, and its entry passed the checks above.
